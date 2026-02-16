@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eerstegraadsfuncties Oefenen</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2D5BFF;
+            --primary-light: #5B7FFF;
+            --secondary: #FF6B9D;
+            --success: #00C896;
+            --error: #FF5252;
+            --bg: #F8F9FE;
+            --surface: #FFFFFF;
+            --text: #1A1D2E;
+            --text-secondary: #6B7280;
+            --border: #E5E7EB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #F8F9FE 0%, #E8ECFF 100%);
+            min-height: 100vh;
+            color: var(--text);
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-family: 'Fraunces', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(45, 91, 255, 0.08);
+            border: 2px solid var(--border);
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 100px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 100px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-number {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-family: 'Fraunces', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-button {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-button:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(45, 91, 255, 0.15);
+        }
+
+        .option-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .option-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .option-button.correct {
+            border-color: var(--success);
+            background: linear-gradient(135deg, rgba(0, 200, 150, 0.1) 0%, rgba(0, 200, 150, 0.05) 100%);
+            animation: correctPulse 0.5s ease-out;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .option-button.incorrect {
+            border-color: var(--error);
+            background: linear-gradient(135deg, rgba(255, 82, 82, 0.1) 0%, rgba(255, 82, 82, 0.05) 100%);
+            animation: shake 0.4s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, rgba(0, 200, 150, 0.15) 0%, rgba(0, 200, 150, 0.08) 100%);
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, rgba(255, 82, 82, 0.15) 0%, rgba(255, 82, 82, 0.08) 100%);
+            color: var(--error);
+            border: 2px solid var(--error);
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            font-size: 1.125rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-explanation {
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .next-button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 18px;
+            font-size: 1.125rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(45, 91, 255, 0.3);
+        }
+
+        .next-button:active {
+            transform: translateY(0);
+        }
+
+        .score-display {
+            text-align: center;
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Fraunces', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            box-shadow: 0 20px 60px rgba(45, 91, 255, 0.3);
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .score-title {
+            font-family: 'Fraunces', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .score-message {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, var(--secondary) 0%, #FF8FB9 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 18px 48px;
+            font-size: 1.125rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(255, 107, 157, 0.3);
+        }
+
+        .score-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Fraunces', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 640px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .card {
+                padding: 24px;
+            }
+
+            .question {
+                font-size: 1.375rem;
+            }
+
+            .score-circle {
+                width: 150px;
+                height: 150px;
+                font-size: 3rem;
+            }
+
+            .score-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Functie om random eerstegraadsfuncties te genereren
+        const generateQuestion = () => {
+            const questionTypes = [
+                'calculate',         // Bereken f(x) voor gegeven x
+                'findX',            // Voor welke x geldt f(x) = ...
+                'findSlope',        // Wat is de richtingscoëfficiënt?
+                'findIntercept',    // Wat is het snijpunt met de y-as?
+                'findZero',         // Wat is het nulpunt?
+                'slopeFromPoints',  // Rico berekenen uit 2 punten
+                'yInterceptFromPointSlope', // Y-snijpunt bepalen uit punt en rico
+                'lineIntersection', // Snijpunt van 2 lijnen
+                'parallelSlope',    // Rico van evenwijdige lijn
+                'perpendicularSlope', // Rico van loodrechte lijn
+                'interpretGraph',   // Grafiek interpreteren
+                'equationFromSlopePoint', // Functievoorschrift met rico en punt
+                'equationFromTwoPoints'   // Functievoorschrift met 2 punten
+            ];
+
+            const type = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+            const a = Math.floor(Math.random() * 10) - 5; // -5 tot 5, maar niet 0
+            const b = Math.floor(Math.random() * 20) - 10; // -10 tot 10
+            
+            if (a === 0) return generateQuestion(); // Herhaal als a = 0
+
+            const func = `f(x) = ${a === 1 ? '' : a === -1 ? '-' : a}x${b >= 0 ? ' + ' + b : ' - ' + Math.abs(b)}`;
+
+            let question, correctAnswer, explanation, options;
+
+            switch(type) {
+                case 'calculate':
+                    const x = Math.floor(Math.random() * 10) - 5;
+                    const result = a * x + b;
+                    question = `Gegeven ${func}. Bereken f(${x})`;
+                    correctAnswer = result;
+                    explanation = `f(${x}) = ${a} × ${x} ${b >= 0 ? '+' : '-'} ${Math.abs(b)} = ${a * x} ${b >= 0 ? '+' : '-'} ${Math.abs(b)} = ${result}`;
+                    options = generateOptions(result, 'number');
+                    break;
+
+                case 'findX':
+                    const y = Math.floor(Math.random() * 20) - 10;
+                    const xResult = (y - b) / a;
+                    question = `Gegeven ${func}. Voor welke x geldt f(x) = ${y}?`;
+                    correctAnswer = xResult;
+                    explanation = `${y} = ${a}x ${b >= 0 ? '+' : '-'} ${Math.abs(b)} → ${y - b} = ${a}x → x = ${xResult}`;
+                    options = generateOptions(xResult, 'number');
+                    break;
+
+                case 'findSlope':
+                    question = `Gegeven ${func}. Wat is de richtingscoëfficiënt (rico)?`;
+                    correctAnswer = a;
+                    explanation = `De richtingscoëfficiënt is het getal voor x, dus ${a}`;
+                    options = generateOptions(a, 'number');
+                    break;
+
+                case 'findIntercept':
+                    question = `Gegeven ${func}. Wat is het snijpunt met de y-as?`;
+                    correctAnswer = b;
+                    explanation = `Het snijpunt met de y-as vind je door x = 0 in te vullen: f(0) = ${b}`;
+                    options = generateOptions(b, 'number');
+                    break;
+
+                case 'findZero':
+                    const zero = -b / a;
+                    question = `Gegeven ${func}. Wat is het nulpunt (x-waarde waar f(x) = 0)?`;
+                    correctAnswer = zero;
+                    explanation = `0 = ${a}x ${b >= 0 ? '+' : '-'} ${Math.abs(b)} → ${-b} = ${a}x → x = ${zero}`;
+                    options = generateOptions(zero, 'number');
+                    break;
+
+                case 'slopeFromPoints':
+                    const x1 = Math.floor(Math.random() * 10) - 5;
+                    const y1 = Math.floor(Math.random() * 10) - 5;
+                    const x2 = x1 + Math.floor(Math.random() * 5) + 1; // Zorg dat x2 ≠ x1
+                    const y2 = y1 + (Math.floor(Math.random() * 10) - 5);
+                    const slope = (y2 - y1) / (x2 - x1);
+                    question = `Bereken de richtingscoëfficiënt van de lijn door de punten A(${x1}, ${y1}) en B(${x2}, ${y2})`;
+                    correctAnswer = Math.round(slope * 100) / 100;
+                    explanation = `Rico = (y₂ - y₁) / (x₂ - x₁) = (${y2} - ${y1}) / (${x2} - ${x1}) = ${y2 - y1} / ${x2 - x1} = ${correctAnswer}`;
+                    options = generateOptions(correctAnswer, 'number');
+                    break;
+
+                case 'yInterceptFromPointSlope':
+                    const pointX = Math.floor(Math.random() * 10) - 5;
+                    const pointY = Math.floor(Math.random() * 10) - 5;
+                    const givenSlope = Math.floor(Math.random() * 8) - 4;
+                    if (givenSlope === 0) return generateQuestion();
+                    const intercept = pointY - givenSlope * pointX;
+                    question = `Een lijn met rico ${givenSlope} gaat door punt (${pointX}, ${pointY}). Wat is het snijpunt met de y-as?`;
+                    correctAnswer = intercept;
+                    explanation = `Gebruik y = ax + b → ${pointY} = ${givenSlope} × ${pointX} + b → ${pointY} = ${givenSlope * pointX} + b → b = ${intercept}`;
+                    options = generateOptions(intercept, 'number');
+                    break;
+
+                case 'lineIntersection':
+                    const a1 = Math.floor(Math.random() * 6) - 3;
+                    const b1 = Math.floor(Math.random() * 10) - 5;
+                    let a2 = Math.floor(Math.random() * 6) - 3;
+                    const b2 = Math.floor(Math.random() * 10) - 5;
+                    
+                    if (a1 === 0 || a2 === 0 || a1 === a2) return generateQuestion();
+                    
+                    const func1 = `y = ${a1 === 1 ? '' : a1 === -1 ? '-' : a1}x${b1 >= 0 ? ' + ' + b1 : ' - ' + Math.abs(b1)}`;
+                    const func2 = `y = ${a2 === 1 ? '' : a2 === -1 ? '-' : a2}x${b2 >= 0 ? ' + ' + b2 : ' - ' + Math.abs(b2)}`;
+                    
+                    const intersectX = (b2 - b1) / (a1 - a2);
+                    const intersectY = a1 * intersectX + b1;
+                    
+                    question = `Wat is de x-coördinaat van het snijpunt van ${func1} en ${func2}?`;
+                    correctAnswer = Math.round(intersectX * 100) / 100;
+                    explanation = `${a1}x + ${b1} = ${a2}x + ${b2} → ${a1 - a2}x = ${b2 - b1} → x = ${correctAnswer}`;
+                    options = generateOptions(correctAnswer, 'number');
+                    break;
+
+                case 'parallelSlope':
+                    const parallelA = Math.floor(Math.random() * 8) - 4;
+                    if (parallelA === 0) return generateQuestion();
+                    const parallelB = Math.floor(Math.random() * 10) - 5;
+                    const parallelFunc = `y = ${parallelA === 1 ? '' : parallelA === -1 ? '-' : parallelA}x${parallelB >= 0 ? ' + ' + parallelB : ' - ' + Math.abs(parallelB)}`;
+                    question = `Wat is de richtingscoëfficiënt van een lijn die evenwijdig is aan ${parallelFunc}?`;
+                    correctAnswer = parallelA;
+                    explanation = `Evenwijdige lijnen hebben dezelfde richtingscoëfficiënt, dus ${parallelA}`;
+                    options = generateOptions(parallelA, 'number');
+                    break;
+
+                case 'perpendicularSlope':
+                    const perpA = Math.floor(Math.random() * 6) - 3;
+                    if (perpA === 0) return generateQuestion();
+                    const perpB = Math.floor(Math.random() * 10) - 5;
+                    const perpFunc = `y = ${perpA === 1 ? '' : perpA === -1 ? '-' : perpA}x${perpB >= 0 ? ' + ' + perpB : ' - ' + Math.abs(perpB)}`;
+                    const perpSlope = Math.round((-1 / perpA) * 100) / 100;
+                    question = `Wat is de richtingscoëfficiënt van een lijn die loodrecht staat op ${perpFunc}?`;
+                    correctAnswer = perpSlope;
+                    explanation = `Loodrechte lijnen hebben een tegengesteld omgekeerde rico: -1/${perpA} = ${perpSlope}`;
+                    options = generateOptions(perpSlope, 'number');
+                    break;
+
+                case 'interpretGraph':
+                    const graphA = Math.floor(Math.random() * 10) - 5;
+                    if (graphA === 0) return generateQuestion();
+                    
+                    let graphQuestion, graphCorrect, graphExplanation;
+                    
+                    if (graphA > 0) {
+                        graphQuestion = `Een lijn met rico ${graphA}. Is deze lijn stijgend of dalend?`;
+                        graphCorrect = 'Stijgend';
+                        graphExplanation = `De rico is ${graphA} > 0, dus de lijn is stijgend (gaat omhoog van links naar rechts)`;
+                    } else {
+                        graphQuestion = `Een lijn met rico ${graphA}. Is deze lijn stijgend of dalend?`;
+                        graphCorrect = 'Dalend';
+                        graphExplanation = `De rico is ${graphA} < 0, dus de lijn is dalend (gaat omlaag van links naar rechts)`;
+                    }
+                    
+                    question = graphQuestion;
+                    correctAnswer = graphCorrect;
+                    explanation = graphExplanation;
+                    options = ['Stijgend', 'Dalend', 'Horizontaal', 'Verticaal'];
+                    break;
+
+                case 'equationFromSlopePoint':
+                    const eqSlope = Math.floor(Math.random() * 8) - 4;
+                    if (eqSlope === 0) return generateQuestion();
+                    const eqPointX = Math.floor(Math.random() * 10) - 5;
+                    const eqPointY = Math.floor(Math.random() * 10) - 5;
+                    const eqIntercept = eqPointY - eqSlope * eqPointX;
+                    
+                    const correctEq = `y = ${eqSlope === 1 ? '' : eqSlope === -1 ? '-' : eqSlope}x${eqIntercept >= 0 ? ' + ' + eqIntercept : ' - ' + Math.abs(eqIntercept)}`;
+                    
+                    question = `Bepaal het functievoorschrift van een lijn met rico ${eqSlope} die door punt (${eqPointX}, ${eqPointY}) gaat`;
+                    correctAnswer = correctEq;
+                    explanation = `Gebruik y = ax + b. Vul in: ${eqPointY} = ${eqSlope} × ${eqPointX} + b → ${eqPointY} = ${eqSlope * eqPointX} + b → b = ${eqIntercept}. Dus: ${correctEq}`;
+                    
+                    // Genereer alternatieve functievoorschriften
+                    const altOptions = [correctEq];
+                    const wrongIntercepts = [eqIntercept + 2, eqIntercept - 2, eqIntercept + 5];
+                    const wrongSlopes = [eqSlope + 1, eqSlope - 1, -eqSlope];
+                    
+                    wrongIntercepts.forEach((wi, idx) => {
+                        if (altOptions.length < 4) {
+                            const wrongEq = `y = ${eqSlope === 1 ? '' : eqSlope === -1 ? '-' : eqSlope}x${wi >= 0 ? ' + ' + wi : ' - ' + Math.abs(wi)}`;
+                            if (!altOptions.includes(wrongEq)) {
+                                altOptions.push(wrongEq);
+                            }
+                        }
+                    });
+                    
+                    if (altOptions.length < 4) {
+                        wrongSlopes.forEach(ws => {
+                            if (altOptions.length < 4 && ws !== 0) {
+                                const wrongEq = `y = ${ws === 1 ? '' : ws === -1 ? '-' : ws}x${eqIntercept >= 0 ? ' + ' + eqIntercept : ' - ' + Math.abs(eqIntercept)}`;
+                                if (!altOptions.includes(wrongEq)) {
+                                    altOptions.push(wrongEq);
+                                }
+                            }
+                        });
+                    }
+                    
+                    options = altOptions;
+                    break;
+
+                case 'equationFromTwoPoints':
+                    const p1x = Math.floor(Math.random() * 10) - 5;
+                    const p1y = Math.floor(Math.random() * 10) - 5;
+                    const p2x = p1x + Math.floor(Math.random() * 5) + 1;
+                    const p2y = p1y + (Math.floor(Math.random() * 10) - 5);
+                    
+                    const twoPointSlope = (p2y - p1y) / (p2x - p1x);
+                    const twoPointIntercept = p1y - twoPointSlope * p1x;
+                    
+                    const roundedSlope = Math.round(twoPointSlope * 100) / 100;
+                    const roundedIntercept = Math.round(twoPointIntercept * 100) / 100;
+                    
+                    const correctEq2 = `y = ${roundedSlope === 1 ? '' : roundedSlope === -1 ? '-' : roundedSlope}x${roundedIntercept >= 0 ? ' + ' + roundedIntercept : ' - ' + Math.abs(roundedIntercept)}`;
+                    
+                    question = `Bepaal het functievoorschrift van de lijn door de punten A(${p1x}, ${p1y}) en B(${p2x}, ${p2y})`;
+                    correctAnswer = correctEq2;
+                    explanation = `Eerst rico: a = (${p2y} - ${p1y}) / (${p2x} - ${p1x}) = ${p2y - p1y} / ${p2x - p1x} = ${roundedSlope}. Dan b: ${p1y} = ${roundedSlope} × ${p1x} + b → b = ${roundedIntercept}. Dus: ${correctEq2}`;
+                    
+                    // Genereer alternatieve functievoorschriften
+                    const alt2Options = [correctEq2];
+                    const wrong2Intercepts = [roundedIntercept + 2, roundedIntercept - 2, roundedIntercept + 4];
+                    const wrong2Slopes = [roundedSlope + 1, roundedSlope - 1, Math.round((roundedSlope * -1) * 100) / 100];
+                    
+                    wrong2Intercepts.forEach((wi) => {
+                        if (alt2Options.length < 4) {
+                            const wrongEq = `y = ${roundedSlope === 1 ? '' : roundedSlope === -1 ? '-' : roundedSlope}x${wi >= 0 ? ' + ' + wi : ' - ' + Math.abs(wi)}`;
+                            if (!alt2Options.includes(wrongEq)) {
+                                alt2Options.push(wrongEq);
+                            }
+                        }
+                    });
+                    
+                    if (alt2Options.length < 4) {
+                        wrong2Slopes.forEach(ws => {
+                            if (alt2Options.length < 4 && ws !== 0) {
+                                const wrongEq = `y = ${ws === 1 ? '' : ws === -1 ? '-' : ws}x${roundedIntercept >= 0 ? ' + ' + roundedIntercept : ' - ' + Math.abs(roundedIntercept)}`;
+                                if (!alt2Options.includes(wrongEq)) {
+                                    alt2Options.push(wrongEq);
+                                }
+                            }
+                        });
+                    }
+                    
+                    options = alt2Options;
+                    break;
+            }
+
+            return {
+                question,
+                correctAnswer,
+                options: shuffleArray(options),
+                explanation
+            };
+        };
+
+        const generateOptions = (correct, type) => {
+            const options = [correct];
+            const attempts = new Set([correct]);
+
+            while (options.length < 4) {
+                let option;
+                if (type === 'number') {
+                    const offset = (Math.floor(Math.random() * 10) - 5);
+                    option = correct + offset + (offset === 0 ? 1 : 0);
+                }
+                
+                // Rond af op 2 decimalen
+                option = Math.round(option * 100) / 100;
+                
+                if (!attempts.has(option)) {
+                    attempts.add(option);
+                    options.push(option);
+                }
+            }
+
+            return options;
+        };
+
+        const shuffleArray = (array) => {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        };
+
+        const App = () => {
+            const [questions, setQuestions] = useState([]);
+            const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [score, setScore] = useState(0);
+            const [showResult, setShowResult] = useState(false);
+            const [answered, setAnswered] = useState(false);
+
+            useEffect(() => {
+                startNewQuiz();
+            }, []);
+
+            const startNewQuiz = () => {
+                const newQuestions = Array.from({ length: 10 }, () => generateQuestion());
+                setQuestions(newQuestions);
+                setCurrentQuestionIndex(0);
+                setScore(0);
+                setShowResult(false);
+                setSelectedAnswer(null);
+                setAnswered(false);
+            };
+
+            const handleAnswer = (answer) => {
+                if (answered) return;
+
+                setSelectedAnswer(answer);
+                setAnswered(true);
+
+                if (answer === questions[currentQuestionIndex].correctAnswer) {
+                    setScore(score + 1);
+                }
+            };
+
+            const handleNext = () => {
+                if (currentQuestionIndex + 1 < questions.length) {
+                    setCurrentQuestionIndex(currentQuestionIndex + 1);
+                    setSelectedAnswer(null);
+                    setAnswered(false);
+                } else {
+                    setShowResult(true);
+                }
+            };
+
+            if (questions.length === 0) {
+                return <div className="app-container">Bezig met laden...</div>;
+            }
+
+            if (showResult) {
+                const percentage = (score / 10) * 100;
+                let message = '';
+                
+                if (percentage === 100) {
+                    message = 'Perfect! Je beheerst eerstegraadsfuncties volledig! 🎉';
+                } else if (percentage >= 80) {
+                    message = 'Uitstekend werk! Je bent goed op weg! 🌟';
+                } else if (percentage >= 60) {
+                    message = 'Goed gedaan! Blijf oefenen voor nog betere resultaten! 💪';
+                } else {
+                    message = 'Blijf oefenen, je kunt het! Practice makes perfect! 📚';
+                }
+
+                return (
+                    <div className="app-container">
+                        <div className="header">
+                            <h1>Resultaat</h1>
+                        </div>
+                        <div className="card score-display">
+                            <div className="score-circle">
+                                {score}/10
+                            </div>
+                            <div className="score-title">
+                                {percentage}% correct
+                            </div>
+                            <div className="score-message">
+                                {message}
+                            </div>
+                            <div className="score-stats">
+                                <div className="stat">
+                                    <div className="stat-value">{score}</div>
+                                    <div className="stat-label">Correct</div>
+                                </div>
+                                <div className="stat">
+                                    <div className="stat-value">{10 - score}</div>
+                                    <div className="stat-label">Fout</div>
+                                </div>
+                            </div>
+                            <button className="restart-button" onClick={startNewQuiz}>
+                                Nieuwe reeks starten
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+
+            return (
+                <div className="app-container">
+                    <div className="header">
+                        <h1>Eerstegraadsfuncties</h1>
+                        <div className="subtitle">Oefen met lineaire functies</div>
+                    </div>
+                    
+                    <div className="card">
+                        <div className="progress-bar">
+                            <div 
+                                className="progress-fill" 
+                                style={{ width: `${((currentQuestionIndex + 1) / 10) * 100}%` }}
+                            />
+                        </div>
+
+                        <div className="question-number">
+                            Vraag {currentQuestionIndex + 1} van 10
+                        </div>
+
+                        <div className="question">
+                            {currentQuestion.question}
+                        </div>
+
+                        <div className="options">
+                            {currentQuestion.options.map((option, index) => (
+                                <button
+                                    key={index}
+                                    className={`option-button ${
+                                        answered && option === currentQuestion.correctAnswer
+                                            ? 'correct'
+                                            : answered && option === selectedAnswer && !isCorrect
+                                            ? 'incorrect'
+                                            : ''
+                                    }`}
+                                    onClick={() => handleAnswer(option)}
+                                    disabled={answered}
+                                >
+                                    {option}
+                                </button>
+                            ))}
+                        </div>
+
+                        {answered && (
+                            <>
+                                <div className={`feedback ${isCorrect ? 'correct' : 'incorrect'}`}>
+                                    <div className="feedback-title">
+                                        {isCorrect ? '✓ Correct!' : '✗ Helaas, dat is niet juist'}
+                                    </div>
+                                    {!isCorrect && (
+                                        <div className="feedback-explanation">
+                                            {currentQuestion.explanation}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <button className="next-button" onClick={handleNext}>
+                                    {currentQuestionIndex + 1 < questions.length ? 'Volgende vraag' : 'Bekijk resultaat'}
+                                </button>
+                            </>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
